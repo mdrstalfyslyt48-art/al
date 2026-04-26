@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام الخطة الأسبوعية - ابتدائية الفيصلية</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green:#1e6b3e;--green2:#2d8a52;--gpale:#e8f5ee;
+  --navy:#1a2f5e;--blue:#4a90d9;--red:#e53e3e;--orange:#f97316;
+  --bg:#f0f2f5;--border:#dde3ea;--text:#1a2332;
+  --shadow:0 4px 20px rgba(0,0,0,0.09);--r:14px;
+}
+body{font-family:'Tajawal',sans-serif;background:var(--bg);min-height:100vh;color:var(--text)}
+.page{display:none;min-height:100vh;flex-direction:column}
+.page.active{display:flex}
+
+/* ── LOGIN ── */
+#loginPage{background:linear-gradient(160deg,#1a5c33,#0f3d22);align-items:center;justify-content:center;padding:20px}
+.login-card{background:#fff;border-radius:24px;padding:36px 28px;width:100%;max-width:390px;box-shadow:0 20px 60px rgba(0,0,0,.3);text-align:center}
+.login-logo{width:78px;height:78px;background:#111;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 18px;font-size:34px}
+.login-title{color:var(--green);font-weight:800;font-size:16px;line-height:1.6;margin-bottom:4px}
+.login-sub{color:#888;font-size:13px;margin-bottom:28px}
+.login-btn{display:block;width:100%;padding:15px;border-radius:12px;font-family:'Tajawal',sans-serif;font-size:16px;font-weight:700;cursor:pointer;margin-bottom:11px;transition:all .2s;border:2px solid transparent}
+.lb-outline{background:#fff;color:var(--green);border-color:var(--green)}.lb-outline:hover{background:var(--gpale)}
+.lb-green{background:var(--green);color:#fff;border-color:var(--green)}.lb-green:hover{background:var(--green2)}
+.lb-navy{background:var(--navy);color:#fff;border-color:var(--navy)}.lb-navy:hover{background:#243f7a}
+
+/* ── MODAL ── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;align-items:center;justify-content:center;padding:20px}
+.overlay.show{display:flex}
+.mbox{background:#fff;border-radius:20px;padding:28px 24px;width:100%;max-width:360px;box-shadow:0 20px 60px rgba(0,0,0,.3);text-align:center}
+.mbox h3{font-size:18px;font-weight:800;color:var(--text);margin-bottom:4px}
+.mbox .msub{font-size:13px;color:#888;margin-bottom:20px}
+.mbox label{display:block;text-align:right;font-size:13px;color:#666;font-weight:600;margin-bottom:6px}
+.msel,.minput{width:100%;padding:13px 14px;border:1.5px solid var(--border);border-radius:10px;font-family:'Tajawal',sans-serif;font-size:15px;color:var(--text);background:#fff;outline:none;margin-bottom:18px;-webkit-appearance:none;appearance:none}
+.msel{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 14px center}
+.msel:focus,.minput:focus{border-color:var(--green)}
+.minput{letter-spacing:4px;text-align:center}
+.mbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mbtns button{padding:13px;border-radius:10px;font-family:'Tajawal',sans-serif;font-size:15px;font-weight:700;cursor:pointer;border:1.5px solid var(--green);transition:all .2s}
+.mb-cancel{background:#fff;color:var(--green)}.mb-cancel:hover{background:var(--gpale)}
+.mb-ok{background:var(--green);color:#fff}.mb-ok:hover{background:var(--green2)}
+
+/* ── TOP BAR ── */
+.topbar{background:var(--green);color:#fff;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.2)}
+.tb-logo{width:50px;height:50px;background:rgba(255,255,255,.12);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;border:2px solid rgba(255,255,255,.25)}
+.tb-center{flex:1;text-align:center}
+.tb-center .tbc-name{font-size:14px;font-weight:800}
+.tb-center .tbc-sub{font-size:11px;opacity:.8;margin-top:2px}
+.tb-tags{display:flex;gap:6px;align-items:center;flex-shrink:0}
+.ttag{border-radius:20px;padding:5px 12px;font-size:13px;font-weight:700;white-space:nowrap}
+.ttag-role{background:rgba(255,255,255,.2)}
+.ttag-grade{background:rgba(255,255,255,.3)}
+.back-btn{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:20px;padding:6px 14px;font-family:'Tajawal',sans-serif;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap}
+.back-btn:hover{background:rgba(255,255,255,.3)}
+
+/* ── TEACHER BANNER ── */
+.teach-banner{display:none;background:linear-gradient(90deg,#d97706,#f59e0b);color:#fff;padding:7px 16px;font-size:13px;font-weight:700;text-align:center}
+.teach-banner.show{display:block}
+
+/* ── CONTROLS BAR ── */
+.cbar{background:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.cbar-lbl{color:#555;font-size:14px;font-weight:600;white-space:nowrap}
+.cbar-sel{flex:1;border:1.5px solid var(--border);border-radius:8px;padding:8px 12px;font-family:'Tajawal',sans-serif;font-size:14px;color:var(--text);background:#fff;outline:none;max-width:200px;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 10px center}
+.cbar-sel:focus{border-color:var(--green)}
+.print-btn{background:var(--navy);color:#fff;border:none;border-radius:10px;padding:10px 16px;font-family:'Tajawal',sans-serif;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+.print-btn:hover{background:#243f7a}
+
+/* ── SYNC BAR ── */
+.sbar{background:#fff;border-bottom:1px solid var(--border);padding:5px 14px;display:flex;align-items:center;gap:8px;font-size:12px;color:#888}
+.sdot{width:8px;height:8px;border-radius:50%;background:#ccc;flex-shrink:0}
+.sdot.synced{background:#22c55e;box-shadow:0 0 6px #22c55e88}
+.sdot.saving{background:#f59e0b;animation:blink 1s infinite}
+.sdot.error{background:#ef4444}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* ── DAYS TABS ── */
+.dtabs{display:flex;padding:10px 14px 0;gap:6px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--border)}
+.dtabs::-webkit-scrollbar{display:none}
+.dtab{padding:9px 18px;border-radius:10px 10px 0 0;border:none;font-family:'Tajawal',sans-serif;font-size:14px;font-weight:700;cursor:pointer;background:var(--bg);color:#888;white-space:nowrap;transition:all .2s}
+.dtab:hover{background:var(--gpale);color:var(--green)}
+.dtab.active{background:var(--green);color:#fff}
+
+/* ── SCHEDULE ── */
+.sched-area{padding:14px;flex:1}
+.day-card{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+.day-card-head{background:var(--green);padding:13px 18px;display:flex;align-items:center;justify-content:space-between}
+.day-card-head .dch-title{color:#fff;font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px}
+.save-day-btn{background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:20px;padding:6px 14px;font-family:'Tajawal',sans-serif;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:5px}
+.save-day-btn:hover{background:rgba(255,255,255,.35)}
+
+.sched-cols{display:grid;grid-template-columns:48px 1fr 1fr 1fr;background:var(--gpale);border-bottom:1px solid rgba(30,107,62,.15)}
+.sched-cols .col-h{padding:10px 8px;font-size:13px;font-weight:700;color:var(--green);text-align:center}
+
+.period-row{display:grid;grid-template-columns:48px 1fr 1fr 1fr;align-items:center;border-bottom:1px solid #f0f0f0}
+.period-row:last-child{border-bottom:none}
+.period-row:hover{background:#fafbff}
+.pnum{width:48px;display:flex;align-items:center;justify-content:center;padding:10px 0}
+.pnum-badge{background:var(--green);color:#fff;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800}
+.subj-badge{display:inline-block;background:var(--gpale);color:var(--green);border:1px solid rgba(30,107,62,.2);border-radius:20px;padding:5px 12px;font-size:13px;font-weight:700;min-width:64px;text-align:center}
+.cell{padding:8px 10px;text-align:center;font-size:14px}
+.dash-c{color:#ddd;font-size:18px}
+
+/* teacher inputs */
+.cinput{border:1.5px solid var(--border);background:#fafafa;border-radius:8px;font-family:'Tajawal',sans-serif;font-size:13px;color:var(--text);text-align:center;width:100%;outline:none;padding:7px 8px;transition:all .15s}
+.cinput:focus{border-color:var(--green);background:#fff}
+.cinput::placeholder{color:#ccc}
+
+/* ── ADMIN PAGE ── */
+#adminPage{background:var(--bg)}
+.admin-tabs{display:flex;background:#fff;border-bottom:1px solid var(--border);padding:0 14px}
+.adtab{padding:13px 20px;border:none;font-family:'Tajawal',sans-serif;font-size:14px;font-weight:700;cursor:pointer;background:transparent;color:#888;border-bottom:3px solid transparent;transition:all .2s;white-space:nowrap}
+.adtab:hover{color:var(--green)}
+.adtab.active{color:var(--green);border-bottom-color:var(--green)}
+.admin-content{padding:14px;flex:1}
+.admin-section{display:none}.admin-section.active{display:block}
+
+/* stats cards */
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.stat-card{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:20px;text-align:center}
+.stat-num{font-size:32px;font-weight:800;margin-bottom:4px}
+.stat-lbl{font-size:13px;color:#888;font-weight:500}
+.stat-green{color:var(--green)}.stat-orange{color:#f97316}.stat-blue{color:var(--blue)}.stat-red{color:var(--red)}
+
+/* admin cards */
+.acard{background:#fff;border-radius:var(--r);box-shadow:var(--shadow);padding:18px;margin-bottom:12px}
+.acard h3{font-size:15px;font-weight:700;color:var(--green);margin-bottom:12px;padding-bottom:8px;border-bottom:2px solid var(--gpale);display:flex;align-items:center;gap:6px}
+
+/* week stats table */
+.wstable{width:100%;border-collapse:collapse;font-size:13px}
+.wstable th{background:var(--green);color:#fff;padding:10px 12px;text-align:center;font-weight:700}
+.wstable td{padding:9px 12px;text-align:center;border-bottom:1px solid #f0f0f0}
+.wstable tr:last-child td{border-bottom:none}
+.wstable tr:hover td{background:#fafbff}
+.pct-bar{height:6px;background:#e8e8e8;border-radius:4px;overflow:hidden;margin-top:4px}
+.pct-fill{height:100%;background:var(--green);border-radius:4px;transition:width .4s}
+
+/* subjects editor */
+.subj-list{display:flex;flex-direction:column;gap:8px}
+.subj-item{display:flex;align-items:center;gap:8px;background:var(--gpale);border-radius:10px;padding:8px 12px}
+.subj-item span{flex:1;font-size:14px;font-weight:700;color:var(--text)}
+.drag-handle{color:#aaa;cursor:grab;font-size:18px;flex-shrink:0}
+.subj-input-edit{flex:1;border:1.5px solid var(--border);border-radius:8px;padding:7px 10px;font-family:'Tajawal',sans-serif;font-size:14px;outline:none}
+.subj-input-edit:focus{border-color:var(--green)}
+
+/* ── FOOTER ── */
+.footer{text-align:center;padding:10px;font-size:11px;color:#aaa;border-top:1px solid var(--border);background:#fff;margin-top:auto;display:flex;align-items:center;justify-content:center;gap:6px}
+.footer a{color:#aaa;text-decoration:none;display:flex;align-items:center;gap:3px}
+.footer a:hover{color:var(--green)}
+.mail-icon{font-size:14px}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--green);color:#fff;padding:12px 24px;border-radius:24px;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.2);transition:transform .3s cubic-bezier(.34,1.56,.64,1);z-index:999;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.err{background:#dc2626}
+
+/* ── LOADER ── */
+.loader{display:none;position:fixed;inset:0;background:rgba(255,255,255,.85);z-index:600;align-items:center;justify-content:center;flex-direction:column;gap:14px}
+.loader.show{display:flex}
+.spinner{width:44px;height:44px;border:4px solid #e2e8f0;border-top-color:var(--green);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+@media print{
+  .topbar,.cbar,.sbar,.dtabs,.teach-banner,.back-btn,.print-btn,.save-day-btn,
+  .toast,.loader,#loginPage,.overlay,.footer,.admin-tabs{display:none!important}
+  body,#studentPage{background:#fff}
+  .day-card{box-shadow:none;border:1px solid #ddd}
+  .cinput{border:none;background:transparent}
+}
+@media(max-width:480px){
+  .tb-center .tbc-sub{display:none}
+  .ttag{font-size:11px;padding:4px 8px}
+  .stats-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="loader" id="loader"><div class="spinner"></div><div style="color:var(--green);font-weight:700;font-size:14px">جارٍ التحميل...</div></div>
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════════ LOGIN PAGE ═══════════════ -->
+<div class="page active" id="loginPage">
+  <div class="login-card">
+    <div class="login-logo">🎓</div>
+    <div class="login-title">المملكة العربية السعودية – وزارة التعليم<br>ابتدائية الفيصلية – حفر الباطن</div>
+    <div class="login-sub">نظام الخطة الأسبوعية المدرسية</div>
+    <button class="login-btn lb-outline" onclick="openModal('studentModal')">📖 دخول كطالب</button>
+    <button class="login-btn lb-green"   onclick="openModal('teacherModal')">✏️ دخول كمعلم</button>
+    <button class="login-btn lb-navy"    onclick="openModal('adminModal')">⚙️ لوحة التحكم</button>
+  </div>
+  <div class="footer">
+    <span>تصميم وتطوير: ماجد حميد المطيري</span>
+    <a href="mailto:mm.305.mm@gmail.com" title="تواصل مع المطوّر"><span class="mail-icon">✉️</span></a>
+  </div>
+</div>
+
+<!-- ═══════════════ STUDENT MODAL ═══════════════ -->
+<div class="overlay" id="studentModal">
+  <div class="mbox">
+    <h3>📖 دخول كطالب</h3>
+    <p class="msub">اختر صفك الدراسي</p>
+    <label>الصف الدراسي</label>
+    <select class="msel" id="stuGrade">
+      <option value="">-- اختر الصف --</option>
+      <option>رابع 1</option><option>رابع 2</option>
+      <option>خامس 1</option><option>خامس 2</option>
+      <option>سادس 1</option><option>سادس 2</option>
+    </select>
+    <div class="mbtns">
+      <button class="mb-cancel" onclick="closeModals()">إلغاء</button>
+      <button class="mb-ok" onclick="confirmStudent()">✅ دخول</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ TEACHER MODAL ═══════════════ -->
+<div class="overlay" id="teacherModal">
+  <div class="mbox">
+    <h3>✏️ دخول كمعلم</h3>
+    <p class="msub">أدخل الرقم السري للمعلم</p>
+    <label>الرقم السري</label>
+    <input class="minput" id="teachPwd" type="password" placeholder="••••••" maxlength="10">
+    <div class="mbtns">
+      <button class="mb-cancel" onclick="closeModals()">إلغاء</button>
+      <button class="mb-ok" onclick="confirmTeacher()">دخول</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ TEACHER GRADE MODAL ═══════════════ -->
+<div class="overlay" id="teachGradeModal">
+  <div class="mbox">
+    <h3>✏️ اختر الصف</h3>
+    <p class="msub">اختر الصف الذي تدرّسه</p>
+    <label>الصف الدراسي</label>
+    <select class="msel" id="teachGrade">
+      <option value="">-- اختر الصف --</option>
+      <option>رابع 1</option><option>رابع 2</option>
+      <option>خامس 1</option><option>خامس 2</option>
+      <option>سادس 1</option><option>سادس 2</option>
+    </select>
+    <div class="mbtns">
+      <button class="mb-cancel" onclick="closeModals()">إلغاء</button>
+      <button class="mb-ok" onclick="confirmTeacherGrade()">✅ دخول</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ ADMIN MODAL ═══════════════ -->
+<div class="overlay" id="adminModal">
+  <div class="mbox">
+    <h3>⚙️ لوحة التحكم</h3>
+    <p class="msub">أدخل رقم سري المدير</p>
+    <label>الرقم السري</label>
+    <input class="minput" id="adminPwd" type="password" placeholder="••••••" maxlength="10">
+    <div class="mbtns">
+      <button class="mb-cancel" onclick="closeModals()">إلغاء</button>
+      <button class="mb-ok" onclick="confirmAdmin()">دخول</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ STUDENT / TEACHER PAGE ═══════════════ -->
+<div class="page" id="studentPage">
+  <div class="topbar">
+    <div class="tb-tags">
+      <span class="ttag ttag-grade" id="gradeTag">—</span>
+      <span class="ttag ttag-role" id="roleTag">طالب</span>
+    </div>
+    <div class="tb-center">
+      <div class="tbc-name">ابتدائية الفيصلية</div>
+      <div class="tbc-sub">إدارة التعليم بحفر الباطن – المنطقة الشرقية</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <div class="tb-logo">🏫</div>
+      <button class="back-btn" onclick="goBack()">خروج</button>
+    </div>
+  </div>
+
+  <div class="teach-banner" id="teachBanner">✏️ وضع المعلم — التعديلات تُحفظ تلقائياً في السحابة</div>
+
+  <!-- Controls -->
+  <div class="cbar">
+    <span class="cbar-lbl">📅 الأسبوع:</span>
+    <select class="cbar-sel" id="weekSel" onchange="onWeekChange()"></select>
+    <span class="cbar-lbl" style="margin-right:auto">الصف:</span>
+    <button class="print-btn" onclick="window.print()">🖨️ طباعة PDF</button>
+  </div>
+
+  <div class="sbar"><div class="sdot" id="sdot"></div><span id="stxt">—</span></div>
+  <div class="dtabs" id="dtabs"></div>
+  <div class="sched-area" id="schedArea"></div>
+
+  <div class="footer">
+    <span>تصميم وتطوير: ماجد حميد المطيري</span>
+    <a href="mailto:mm.305.mm@gmail.com" title="تواصل مع المطوّر"><span class="mail-icon">✉️</span></a>
+  </div>
+</div>
+
+<!-- ═══════════════ ADMIN PAGE ═══════════════ -->
+<div class="page" id="adminPage">
+  <div class="topbar">
+    <div class="tb-tags">
+      <span class="ttag ttag-role">⚙️ مدير</span>
+    </div>
+    <div class="tb-center">
+      <div class="tbc-name">ابتدائية الفيصلية</div>
+      <div class="tbc-sub">إدارة التعليم بحفر الباطن – المنطقة الشرقية</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <div class="tb-logo">🏫</div>
+      <button class="back-btn" onclick="goBack()">خروج</button>
+    </div>
+  </div>
+
+  <!-- Admin tabs -->
+  <div class="admin-tabs">
+    <button class="adtab active" onclick="switchAdminTab('overview')">📊 نظرة عامة</button>
+    <button class="adtab" onclick="switchAdminTab('weekstats')">📅 إحصائيات الأسبوع</button>
+    <button class="adtab" onclick="switchAdminTab('subjects')">📚 تعديل المواد</button>
+    <button class="adtab" onclick="switchAdminTab('data')">🗂️ البيانات</button>
+  </div>
+
+  <div class="admin-content">
+
+    <!-- OVERVIEW -->
+    <div class="admin-section active" id="sec-overview">
+      <div style="margin-bottom:12px">
+        <div style="font-size:20px;font-weight:800;color:var(--green);display:flex;align-items:center;gap:8px">⚙️ لوحة تحكم المدير</div>
+        <div style="font-size:13px;color:#888;margin-top:2px">إدارة الجداول والمواد والبيانات الكاملة</div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-num stat-green" id="ov-grades">6</div><div class="stat-lbl">الصفوف المسجلة</div></div>
+        <div class="stat-card"><div class="stat-num stat-orange" id="ov-pct">0%</div><div class="stat-lbl">نسبة الإنجاز الكلية</div></div>
+        <div class="stat-card"><div class="stat-num stat-blue" id="ov-empty">—</div><div class="stat-lbl">حصص فارغة</div></div>
+        <div class="stat-card"><div class="stat-num stat-green" id="ov-filled">0</div><div class="stat-lbl">حصص مملوءة</div></div>
+      </div>
+      <div class="acard">
+        <h3>🏫 الصفوف المتاحة</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:8px" id="gradesList"></div>
+      </div>
+    </div>
+
+    <!-- WEEK STATS -->
+    <div class="admin-section" id="sec-weekstats">
+      <div class="acard">
+        <h3>📅 إحصائيات الأسبوع</h3>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+          <label style="font-size:13px;font-weight:600;color:#555">اختر الصف:</label>
+          <select class="cbar-sel" id="wsGrade" onchange="loadWeekStats()" style="max-width:160px">
+            <option value="">-- كل الصفوف --</option>
+            <option>رابع 1</option><option>رابع 2</option>
+            <option>خامس 1</option><option>خامس 2</option>
+            <option>سادس 1</option><option>سادس 2</option>
+          </select>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="wstable">
+            <thead><tr><th>الأسبوع</th><th>الحصص المملوءة</th><th>الحصص الفارغة</th><th>نسبة الإنجاز</th></tr></thead>
+            <tbody id="wsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUBJECTS -->
+    <div class="admin-section" id="sec-subjects">
+      <div class="acard">
+        <h3>📚 تعديل المواد</h3>
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+          <label style="font-size:13px;font-weight:600;color:#555">الصف:</label>
+          <select class="cbar-sel" id="subjGrade" onchange="loadSubjects()" style="max-width:160px">
+            <option value="">-- اختر الصف --</option>
+            <option>رابع 1</option><option>رابع 2</option>
+            <option>خامس 1</option><option>خامس 2</option>
+            <option>سادس 1</option><option>سادس 2</option>
+          </select>
+          <span style="font-size:12px;color:#aaa">اسحب للترتيب، عدّل الاسم ثم احفظ</span>
+        </div>
+        <div class="subj-list" id="subjList"><div style="color:#bbb;font-size:13px">اختر الصف أولاً</div></div>
+        <button id="saveSubjBtn" style="display:none;margin-top:14px;background:var(--green);color:#fff;border:none;border-radius:10px;padding:11px 24px;font-family:'Tajawal',sans-serif;font-size:14px;font-weight:700;cursor:pointer" onclick="saveSubjects()">💾 حفظ المواد</button>
+      </div>
+    </div>
+
+    <!-- DATA -->
+    <div class="admin-section" id="sec-data">
+      <div class="acard">
+        <h3>🗂️ عرض وتعديل البيانات</h3>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+          <select class="cbar-sel" id="dataGrade" onchange="loadDataView()" style="max-width:160px">
+            <option value="">-- اختر الصف --</option>
+            <option>رابع 1</option><option>رابع 2</option>
+            <option>خامس 1</option><option>خامس 2</option>
+            <option>سادس 1</option><option>سادس 2</option>
+          </select>
+          <select class="cbar-sel" id="dataWeek" onchange="loadDataView()" style="max-width:180px"></select>
+        </div>
+        <div id="dataView"><div style="color:#bbb;font-size:13px">اختر الصف والأسبوع</div></div>
+        <button id="clearDataBtn" style="display:none;margin-top:12px;background:#fee2e2;color:#dc2626;border:none;border-radius:10px;padding:10px 20px;font-family:'Tajawal',sans-serif;font-size:14px;font-weight:700;cursor:pointer" onclick="clearData()">🗑 حذف بيانات هذا الأسبوع</button>
+      </div>
+    </div>
+
+  </div><!-- admin-content -->
+
+  <div class="footer">
+    <span>تصميم وتطوير: ماجد حميد المطيري</span>
+    <a href="mailto:mm.305.mm@gmail.com" title="تواصل مع المطوّر"><span class="mail-icon">✉️</span></a>
+  </div>
+</div>
+
+<script>
+// ═══════════ CONFIG ═══════════
+const DAYS = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس'];
+const GRADES = ['رابع 1','رابع 2','خامس 1','خامس 2','سادس 1','سادس 2'];
+const WEEK_NAMES = ['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر',
+  'الحادي عشر','الثاني عشر','الثالث عشر','الرابع عشر','الخامس عشر','السادس عشر','السابع عشر','الثامن عشر','التاسع عشر','العشرون'];
+const PERIODS = 6;
+const TEACHER_PASS = '1234';
+const ADMIN_PASS = '0000';
+
+const DEFAULT_SUBJECTS = {
+  'رابع 1': ['لغتي','علوم','لغتي','رياضيات','دين','بدنية'],
+  'رابع 2': ['لغتي','علوم','لغتي','رياضيات','دين','بدنية'],
+  'خامس 1': ['لغتي','علوم','لغتي','رياضيات','دين','بدنية'],
+  'خامس 2': ['لغتي','علوم','لغتي','رياضيات','دين','بدنية'],
+  'سادس 1': ['لغتي','علوم','لغتي','رياضيات','دين','بدنية'],
+  'سادس 2': ['لغتي','علوم','لغتي','رياضيات','دين','بدنية'],
+};
+
+// ═══════════ STATE ═══════════
+let grade='', weekIdx=0, dayIdx=0, isTeacher=false;
+let schedData={}; // schedData[grade][weekIdx][dayIdx] = [{subject,topic,homework}]
+let customSubjects={}; // customSubjects[grade] = [...]
+let saveTimer=null;
+
+// ═══════════ PAGE NAV ═══════════
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active')}
+function goBack(){isTeacher=false;closeModals();showPage('loginPage')}
+
+// ═══════════ MODALS ═══════════
+function openModal(id){closeModals();document.getElementById(id).classList.add('show')}
+function closeModals(){document.querySelectorAll('.overlay').forEach(o=>o.classList.remove('show'))}
+
+// ═══════════ LOGIN FLOWS ═══════════
+function confirmStudent(){
+  const g=document.getElementById('stuGrade').value;
+  if(!g){showToast('يرجى اختيار الصف',true);return}
+  closeModals();launch(g,false);
+}
+function confirmTeacher(){
+  const p=document.getElementById('teachPwd').value;
+  if(p!==TEACHER_PASS){showToast('الرقم السري غير صحيح',true);return}
+  closeModals();
+  document.getElementById('teachPwd').value='';
+  openModal('teachGradeModal');
+}
+function confirmTeacherGrade(){
+  const g=document.getElementById('teachGrade').value;
+  if(!g){showToast('يرجى اختيار الصف',true);return}
+  closeModals();launch(g,true);
+}
+function confirmAdmin(){
+  const p=document.getElementById('adminPwd').value;
+  if(p!==ADMIN_PASS){showToast('الرقم السري غير صحيح',true);return}
+  closeModals();
+  document.getElementById('adminPwd').value='';
+  initAdmin();showPage('adminPage');
+}
+
+// ═══════════ LAUNCH SCHEDULE VIEW ═══════════
+function launch(g,teacher){
+  grade=g;isTeacher=teacher;weekIdx=0;dayIdx=0;
+  document.getElementById('gradeTag').textContent=g;
+  document.getElementById('roleTag').textContent=teacher?'✏️ معلم':'📖 طالب';
+  document.getElementById('teachBanner').classList.toggle('show',teacher);
+  // week select
+  const sel=document.getElementById('weekSel');
+  sel.innerHTML=WEEK_NAMES.map((n,i)=>`<option value="${i}">الأسبوع ${n}</option>`).join('');
+  // day tabs
+  document.getElementById('dtabs').innerHTML=DAYS.map((d,i)=>`<button class="dtab${i===0?' active':''}" onclick="switchDay(${i})">${d}</button>`).join('');
+  showPage('studentPage');
+  loadFromCloud();
+}
+
+function switchDay(i){
+  dayIdx=i;
+  document.querySelectorAll('.dtab').forEach((t,j)=>t.classList.toggle('active',j===i));
+  renderTable();
+}
+function onWeekChange(){
+  weekIdx=parseInt(document.getElementById('weekSel').value);
+  dayIdx=0;
+  document.querySelectorAll('.dtab').forEach((t,j)=>t.classList.toggle('active',j===0));
+  loadFromCloud();
+}
+
+// ═══════════ DEFAULT WEEK DATA ═══════════
+function makeDefaultWeek(g){
+  const subjs=(customSubjects[g]||DEFAULT_SUBJECTS[g]||Array(PERIODS).fill('مادة'));
+  const w={};
+  DAYS.forEach((_,d)=>{w[d]=subjs.map(s=>({subject:s,topic:'',homework:''}))});
+  return w;
+}
+function ensureData(){
+  if(!schedData[grade])schedData[grade]={};
+  if(!schedData[grade][weekIdx])schedData[grade][weekIdx]=makeDefaultWeek(grade);
+}
+
+// ═══════════ CLOUD LOAD ═══════════
+async function loadFromCloud(){
+  setSS('saving','جارٍ التحميل...');showLoader(true);
+  try{
+    const key=encodeURIComponent(`${grade}-week${weekIdx}`);
+    const r=await fetch(`/api/plan?week=${key}`);
+    if(!r.ok)throw 0;
+    const j=await r.json();
+    if(!schedData[grade])schedData[grade]={};
+    schedData[grade][weekIdx]=(j&&j.days&&Object.keys(j.days).length)?j.days:makeDefaultWeek(grade);
+    // also load custom subjects
+    if(j&&j.subjects)customSubjects[grade]=j.subjects;
+    setSS('synced','متزامن ✓');
+  }catch{
+    ensureData();setSS('error','لا يوجد اتصال');
+  }finally{showLoader(false);renderTable()}
+}
+
+// ═══════════ CLOUD SAVE ═══════════
+async function saveToCloud(){
+  setSS('saving','جارٍ الحفظ...');
+  try{
+    const key=encodeURIComponent(`${grade}-week${weekIdx}`);
+    const payload={days:schedData[grade][weekIdx],subjects:customSubjects[grade]||DEFAULT_SUBJECTS[grade]};
+    const r=await fetch(`/api/plan?week=${key}`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    if(!r.ok)throw 0;
+    setSS('synced','تم الحفظ ✓');showToast('✅ تم الحفظ في السحابة');
+  }catch{setSS('error','فشل الحفظ ❌');showToast('تعذّر الحفظ',true)}
+}
+function scheduleSave(){setSS('saving','...');clearTimeout(saveTimer);saveTimer=setTimeout(saveToCloud,1500)}
+
+// ═══════════ SAVE TODAY (teacher button) ═══════════
+function saveDay(){saveToCloud()}
+
+// ═══════════ UPDATE CELL ═══════════
+function upd(d,p,f,v){
+  if(schedData[grade]?.[weekIdx]?.[d]?.[p]){schedData[grade][weekIdx][d][p][f]=v;scheduleSave()}
+}
+
+// ═══════════ RENDER TABLE ═══════════
+function renderTable(){
+  ensureData();
+  const periods=schedData[grade][weekIdx][dayIdx]||[];
+  const area=document.getElementById('schedArea');
+  area.innerHTML='';
+  const card=document.createElement('div');card.className='day-card';
+
+  // Header
+  const head=document.createElement('div');head.className='day-card-head';
+  head.innerHTML=`
+    <div class="dch-title">📚 يوم ${DAYS[dayIdx]}</div>
+    ${isTeacher?`<button class="save-day-btn" onclick="saveDay()">💾 حفظ اليوم</button>`:''}
+  `;
+  card.appendChild(head);
+
+  // Column headers
+  const cols=document.createElement('div');cols.className='sched-cols';
+  cols.innerHTML='<div class="col-h">الحصة</div><div class="col-h">المادة</div><div class="col-h">محتوى الحصة</div><div class="col-h">الواجب</div>';
+  card.appendChild(cols);
+
+  // Rows
+  periods.forEach((p,pi)=>{
+    const row=document.createElement('div');row.className='period-row';
+    if(isTeacher){
+      row.innerHTML=`
+        <div class="pnum"><div class="pnum-badge">${pi+1}</div></div>
+        <div class="cell"><span class="subj-badge">${x(p.subject)||'—'}</span></div>
+        <div class="cell"><input class="cinput" value="${x(p.topic)}" placeholder="محتوى الحصة..." oninput="upd(${dayIdx},${pi},'topic',this.value)"></div>
+        <div class="cell"><input class="cinput" value="${x(p.homework)}" placeholder="الواجب..." oninput="upd(${dayIdx},${pi},'homework',this.value)"></div>
+      `;
+    }else{
+      row.innerHTML=`
+        <div class="pnum"><div class="pnum-badge">${pi+1}</div></div>
+        <div class="cell"><span class="subj-badge">${x(p.subject)||'—'}</span></div>
+        <div class="cell">${p.topic?x(p.topic):'<span class="dash-c">–</span>'}</div>
+        <div class="cell">${p.homework?x(p.homework):'<span class="dash-c">–</span>'}</div>
+      `;
+    }
+    card.appendChild(row);
+  });
+  area.appendChild(card);
+}
+
+function x(s){return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+// ═══════════ ADMIN ═══════════
+function initAdmin(){
+  // grades list
+  const gl=document.getElementById('gradesList');
+  gl.innerHTML=GRADES.map(g=>`<span style="background:var(--gpale);color:var(--green);padding:6px 16px;border-radius:20px;font-weight:700;font-size:14px">${g}</span>`).join('');
+  // data week select
+  const dw=document.getElementById('dataWeek');
+  dw.innerHTML=WEEK_NAMES.map((n,i)=>`<option value="${i}">الأسبوع ${n}</option>`).join('');
+  loadWeekStats();
+  updateOverviewStats();
+}
+
+function switchAdminTab(tab){
+  document.querySelectorAll('.adtab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.admin-section').forEach(s=>s.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.getElementById('sec-'+tab).classList.add('active');
+  if(tab==='weekstats')loadWeekStats();
+  if(tab==='overview')updateOverviewStats();
+}
+
+function updateOverviewStats(){
+  let total=0,filled=0;
+  GRADES.forEach(g=>{
+    WEEK_NAMES.forEach((_,wi)=>{
+      const wd=schedData[g]?.[wi];
+      if(wd){
+        DAYS.forEach((_,di)=>{
+          (wd[di]||[]).forEach(p=>{total++;if(p.topic||p.homework)filled++});
+        });
+      }
+    });
+  });
+  const empty=total-filled;
+  const pct=total?Math.round(filled/total*100):0;
+  document.getElementById('ov-pct').textContent=pct+'%';
+  document.getElementById('ov-empty').textContent=empty||'—';
+  document.getElementById('ov-filled').textContent=filled;
+}
+
+function loadWeekStats(){
+  const g=document.getElementById('wsGrade').value;
+  const grades=g?[g]:GRADES;
+  const tbody=document.getElementById('wsBody');
+  tbody.innerHTML='';
+  WEEK_NAMES.forEach((wn,wi)=>{
+    let total=0,filled=0;
+    grades.forEach(gr=>{
+      const wd=schedData[gr]?.[wi];
+      if(wd){
+        DAYS.forEach((_,di)=>{
+          (wd[di]||[]).forEach(p=>{total++;if(p.topic||p.homework)filled++});
+        });
+      }
+    });
+    const empty=total-filled;
+    const pct=total?Math.round(filled/total*100):0;
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td style="font-weight:700">الأسبوع ${wn}</td>
+      <td style="color:var(--green);font-weight:700">${filled}</td>
+      <td style="color:#ef4444">${empty}</td>
+      <td>
+        <div style="font-weight:700;color:${pct>70?'var(--green)':pct>30?'#f97316':'#ef4444'}">${pct}%</div>
+        <div class="pct-bar"><div class="pct-fill" style="width:${pct}%"></div></div>
+      </td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function loadSubjects(){
+  const g=document.getElementById('subjGrade').value;
+  const list=document.getElementById('subjList');
+  const btn=document.getElementById('saveSubjBtn');
+  if(!g){list.innerHTML='<div style="color:#bbb;font-size:13px">اختر الصف أولاً</div>';btn.style.display='none';return}
+  const subjs=customSubjects[g]||DEFAULT_SUBJECTS[g]||[];
+  btn.style.display='block';
+  list.innerHTML=subjs.map((s,i)=>`
+    <div class="subj-item" draggable="true" data-idx="${i}">
+      <span class="drag-handle">⠿</span>
+      <input class="subj-input-edit" value="${x(s)}" placeholder="اسم المادة..." data-idx="${i}">
+    </div>
+  `).join('');
+  // drag-to-sort
+  setupDrag(list,g);
+}
+
+function setupDrag(list,g){
+  let dragSrc=null;
+  list.querySelectorAll('[draggable]').forEach(el=>{
+    el.addEventListener('dragstart',()=>{dragSrc=el;el.style.opacity='.4'});
+    el.addEventListener('dragend',()=>{el.style.opacity='1'});
+    el.addEventListener('dragover',e=>{e.preventDefault()});
+    el.addEventListener('drop',e=>{
+      e.preventDefault();
+      if(dragSrc!==el){
+        const items=[...list.querySelectorAll('[draggable]')];
+        const from=items.indexOf(dragSrc),to=items.indexOf(el);
+        if(from>-1&&to>-1){
+          const subjs=customSubjects[g]||[...DEFAULT_SUBJECTS[g]];
+          const [moved]=subjs.splice(from,1);subjs.splice(to,0,moved);
+          customSubjects[g]=subjs;loadSubjects();
+        }
+      }
+    });
+  });
+}
+
+function saveSubjects(){
+  const g=document.getElementById('subjGrade').value;
+  if(!g)return;
+  const inputs=document.querySelectorAll('#subjList .subj-input-edit');
+  customSubjects[g]=[...inputs].map(i=>i.value.trim()).filter(Boolean);
+  // update existing data
+  WEEK_NAMES.forEach((_,wi)=>{
+    if(schedData[g]?.[wi]){
+      DAYS.forEach((_,di)=>{
+        if(schedData[g][wi][di]){
+          customSubjects[g].forEach((s,pi)=>{
+            if(schedData[g][wi][di][pi])schedData[g][wi][di][pi].subject=s;
+          });
+        }
+      });
+    }
+  });
+  showToast('✅ تم حفظ المواد');
+}
+
+function loadDataView(){
+  const g=document.getElementById('dataGrade').value;
+  const wi=parseInt(document.getElementById('dataWeek').value);
+  const view=document.getElementById('dataView');
+  const btn=document.getElementById('clearDataBtn');
+  if(!g){view.innerHTML='<div style="color:#bbb;font-size:13px">اختر الصف والأسبوع</div>';btn.style.display='none';return}
+  const wd=schedData[g]?.[wi];
+  if(!wd){view.innerHTML='<div style="color:#bbb;font-size:13px">لا توجد بيانات لهذا الأسبوع</div>';btn.style.display='none';return}
+  btn.style.display='block';
+  let html='';
+  DAYS.forEach((day,di)=>{
+    html+=`<div style="margin-bottom:12px"><div style="font-weight:800;color:var(--green);font-size:14px;margin-bottom:6px">يوم ${day}</div>`;
+    (wd[di]||[]).forEach((p,pi)=>{
+      html+=`<div style="display:flex;gap:8px;align-items:center;padding:6px 10px;background:${pi%2===0?'#f9fafb':'#fff'};border-radius:8px;font-size:13px;margin-bottom:3px">
+        <span style="background:var(--green);color:#fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0">${pi+1}</span>
+        <span style="min-width:60px;color:var(--green);font-weight:700">${x(p.subject)}</span>
+        <span style="flex:1;color:#555">${x(p.topic)||'<span style="color:#ddd">—</span>'}</span>
+        <span style="color:#888">${x(p.homework)||'<span style="color:#ddd">—</span>'}</span>
+      </div>`;
+    });
+    html+='</div>';
+  });
+  view.innerHTML=html;
+}
+
+function clearData(){
+  const g=document.getElementById('dataGrade').value;
+  const wi=parseInt(document.getElementById('dataWeek').value);
+  if(!g)return;
+  if(!confirm(`هل تريد حذف بيانات الأسبوع ${WEEK_NAMES[wi]} للصف ${g}؟`))return;
+  if(schedData[g])schedData[g][wi]=makeDefaultWeek(g);
+  loadDataView();showToast('🗑 تم الحذف');
+}
+
+// ═══════════ SYNC UI ═══════════
+function setSS(state,label){
+  document.getElementById('sdot').className='sdot '+state;
+  document.getElementById('stxt').textContent=label;
+}
+function showLoader(v){document.getElementById('loader').classList.toggle('show',v)}
+let toastTm;
+function showToast(msg,err=false){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className='toast'+(err?' err':'');
+  void t.offsetWidth;t.classList.add('show');
+  clearTimeout(toastTm);toastTm=setTimeout(()=>t.classList.remove('show'),3000);
+}
+</script>
+</body>
+</html>
